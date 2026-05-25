@@ -5,15 +5,9 @@ import java.util.Set;
 
 public class DescriptionTextUniquefier {
 
-	private final Set<String> uniqueDescriptions = new HashSet<>();
+    private final Set<String> uniqueDescriptions = new HashSet<>();
 
-	public String getUniqueDescription(String junitSafeString) {
-		String uniqueDescription = junitSafeString;
-		while (uniqueDescriptions.contains(uniqueDescription)) {
-			uniqueDescription += '\u200B'; // zero-width-space
-		}
-		uniqueDescriptions.add(uniqueDescription);
-		return uniqueDescription;
-	}
-
+    public String getUniqueDescription(String junitSafeString) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 }

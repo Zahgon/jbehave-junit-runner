@@ -2,7 +2,6 @@ package com.github.valfirst.jbehave.junit.monitoring;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import org.jbehave.core.ConfigurableEmbedder;
 import org.jbehave.core.configuration.Configuration;
 import org.jbehave.core.embedder.Embedder;
@@ -22,124 +21,99 @@ import org.junit.runners.model.InitializationError;
 import org.junit.runners.model.Statement;
 
 public class JUnitReportingRunner extends BlockJUnit4ClassRunner {
-	private Embedder configuredEmbedder;
-	private Configuration configuration;
-	private int numberOfTestCases;
-	private Description rootDescription;
-	private ConfigurableEmbedder configurableEmbedder;
 
-	public JUnitReportingRunner(Class<? extends ConfigurableEmbedder> testClass)
-			throws InitializationError, ReflectiveOperationException {
-		super(testClass);
-		configurableEmbedder = testClass.newInstance();
-		configuredEmbedder = configurableEmbedder.configuredEmbedder();
-		configuration = configuredEmbedder.configuration();
+    private Embedder configuredEmbedder;
 
-		List<String> storyPaths = new StoryPathsExtractor(configurableEmbedder).getStoryPaths();
+    private Configuration configuration;
 
-		StepMonitor originalStepMonitor = configuration.stepMonitor();
-		configuration.useStepMonitor(new NullStepMonitor());
-		List<Description> storyDescriptions = buildDescriptionFromStories(storyPaths);
-		configuration.useStepMonitor(originalStepMonitor);
+    private int numberOfTestCases;
 
-		rootDescription = Description.createSuiteDescription(testClass);
-		for (Description storyDescription : storyDescriptions) {
-			rootDescription.addChild(storyDescription);
-		}
-	}
+    private Description rootDescription;
 
-	@Override
-	public Description getDescription() {
-		return rootDescription;
-	}
+    private ConfigurableEmbedder configurableEmbedder;
 
-	@Override
-	public int testCount() {
-		return numberOfTestCases;
-	}
+    public JUnitReportingRunner(Class<? extends ConfigurableEmbedder> testClass) throws InitializationError, ReflectiveOperationException {
+        super(testClass);
+        configurableEmbedder = testClass.newInstance();
+        configuredEmbedder = configurableEmbedder.configuredEmbedder();
+        configuration = configuredEmbedder.configuration();
+        List<String> storyPaths = new StoryPathsExtractor(configurableEmbedder).getStoryPaths();
+        StepMonitor originalStepMonitor = configuration.stepMonitor();
+        configuration.useStepMonitor(new NullStepMonitor());
+        List<Description> storyDescriptions = buildDescriptionFromStories(storyPaths);
+        configuration.useStepMonitor(originalStepMonitor);
+        rootDescription = Description.createSuiteDescription(testClass);
+        for (Description storyDescription : storyDescriptions) {
+            rootDescription.addChild(storyDescription);
+        }
+    }
 
-	/**
-	 * Returns a {@link Statement}: Call {@link #runChild(org.junit.runners.model.FrameworkMethod, RunNotifier)}
-	 * on each object returned by {@link #getChildren()} (subject to any imposed
-	 * filter and sort)
-	 */
-	@Override
-	protected Statement childrenInvoker(final RunNotifier notifier) {
-		return new Statement() {
-			@Override
-			public void evaluate() {
-				JUnitScenarioReporter junitReporter = new JUnitScenarioReporter(
-				notifier, numberOfTestCases, rootDescription, configuration.keywords());
-				// tell the reporter how to handle pending steps
-				junitReporter.usePendingStepStrategy(configuration
-						.pendingStepStrategy());
+    @Override
+    public Description getDescription() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-				addToStoryReporterFormats(junitReporter);
+    @Override
+    public int testCount() {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-				configurableEmbedder.run();
-			}
-		};
-	}
+    /**
+     * Returns a {@link Statement}: Call {@link #runChild(org.junit.runners.model.FrameworkMethod, RunNotifier)}
+     * on each object returned by {@link #getChildren()} (subject to any imposed
+     * filter and sort)
+     */
+    @Override
+    protected Statement childrenInvoker(final RunNotifier notifier) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-	public static EmbedderControls recommendedControls(Embedder embedder) {
-		return embedder.embedderControls()
-		// don't throw an exception on generating reports for failing stories
-				.doIgnoreFailureInView(true)
-				// don't throw an exception when a story failed
-				.doIgnoreFailureInStories(true)
-				// .doVerboseFailures(true)
-				.useThreads(1);
-	}
+    public static EmbedderControls recommendedControls(Embedder embedder) {
+        throw new UnsupportedOperationException("STUB: not implemented");
+    }
 
-	private List<CandidateSteps> getCandidateSteps() {
-		List<CandidateSteps> candidateSteps;
-		InjectableStepsFactory stepsFactory = configurableEmbedder.stepsFactory();
-		if (stepsFactory != null) {
-			candidateSteps = stepsFactory.createCandidateSteps();
-		} else {
-			candidateSteps = configuredEmbedder.candidateSteps();
-			if (candidateSteps == null || candidateSteps.isEmpty()) {
-				candidateSteps = configuredEmbedder.stepsFactory().createCandidateSteps();
-			}
-		}
-		return candidateSteps;
-	}
+    private List<CandidateSteps> getCandidateSteps() {
+        List<CandidateSteps> candidateSteps;
+        InjectableStepsFactory stepsFactory = configurableEmbedder.stepsFactory();
+        if (stepsFactory != null) {
+            candidateSteps = stepsFactory.createCandidateSteps();
+        } else {
+            candidateSteps = configuredEmbedder.candidateSteps();
+            if (candidateSteps == null || candidateSteps.isEmpty()) {
+                candidateSteps = configuredEmbedder.stepsFactory().createCandidateSteps();
+            }
+        }
+        return candidateSteps;
+    }
 
-	private void addToStoryReporterFormats(JUnitScenarioReporter junitReporter) {
-		StoryReporterBuilder storyReporterBuilder = configuration
-				.storyReporterBuilder();
-		StoryReporterBuilder.ProvidedFormat junitReportFormat = new StoryReporterBuilder.ProvidedFormat(
-				junitReporter);
-		storyReporterBuilder.withFormats(junitReportFormat);
-	}
+    private void addToStoryReporterFormats(JUnitScenarioReporter junitReporter) {
+        StoryReporterBuilder storyReporterBuilder = configuration.storyReporterBuilder();
+        StoryReporterBuilder.ProvidedFormat junitReportFormat = new StoryReporterBuilder.ProvidedFormat(junitReporter);
+        storyReporterBuilder.withFormats(junitReportFormat);
+    }
 
-	private List<Description> buildDescriptionFromStories(List<String> storyPaths) {
-		List<CandidateSteps> candidateSteps = getCandidateSteps();
-		JUnitDescriptionGenerator descriptionGenerator = new JUnitDescriptionGenerator(candidateSteps, configuration);
-		List<Description> storyDescriptions = new ArrayList<>();
+    private List<Description> buildDescriptionFromStories(List<String> storyPaths) {
+        List<CandidateSteps> candidateSteps = getCandidateSteps();
+        JUnitDescriptionGenerator descriptionGenerator = new JUnitDescriptionGenerator(candidateSteps, configuration);
+        List<Description> storyDescriptions = new ArrayList<>();
+        addSuite(storyDescriptions, "BeforeStories");
+        PerformableTree performableTree = createPerformableTree(candidateSteps, storyPaths);
+        storyDescriptions.addAll(descriptionGenerator.createDescriptionFrom(performableTree));
+        addSuite(storyDescriptions, "AfterStories");
+        numberOfTestCases += descriptionGenerator.getTestCases();
+        return storyDescriptions;
+    }
 
-		addSuite(storyDescriptions, "BeforeStories");
-		PerformableTree performableTree = createPerformableTree(candidateSteps, storyPaths);
-		storyDescriptions.addAll(descriptionGenerator.createDescriptionFrom(performableTree));
-		addSuite(storyDescriptions, "AfterStories");
+    private PerformableTree createPerformableTree(List<CandidateSteps> candidateSteps, List<String> storyPaths) {
+        BatchFailures failures = new BatchFailures(configuredEmbedder.embedderControls().verboseFailures());
+        PerformableTree performableTree = configuredEmbedder.performableTree();
+        RunContext context = performableTree.newRunContext(configuration, candidateSteps, configuredEmbedder.embedderMonitor(), configuredEmbedder.metaFilter(), failures);
+        performableTree.addStories(context, configuredEmbedder.storyManager().storiesOfPaths(storyPaths));
+        return performableTree;
+    }
 
-		numberOfTestCases += descriptionGenerator.getTestCases();
-
-		return storyDescriptions;
-	}
-
-	private PerformableTree createPerformableTree(List<CandidateSteps> candidateSteps, List<String> storyPaths) {
-		BatchFailures failures = new BatchFailures(configuredEmbedder.embedderControls().verboseFailures());
-		PerformableTree performableTree = configuredEmbedder.performableTree();
-		RunContext context = performableTree.newRunContext(configuration, candidateSteps,
-				configuredEmbedder.embedderMonitor(), configuredEmbedder.metaFilter(), failures);
-		performableTree.addStories(context, configuredEmbedder.storyManager().storiesOfPaths(storyPaths));
-		return performableTree;
-	}
-
-	private void addSuite(List<Description> storyDescriptions, String name) {
-		storyDescriptions.add(Description.createTestDescription(Object.class,
-				name));
-		numberOfTestCases++;
-	}
+    private void addSuite(List<Description> storyDescriptions, String name) {
+        storyDescriptions.add(Description.createTestDescription(Object.class, name));
+        numberOfTestCases++;
+    }
 }
